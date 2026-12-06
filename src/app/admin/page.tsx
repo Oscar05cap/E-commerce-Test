@@ -170,9 +170,10 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="p-5 rounded-2xl bg-[#FDF2F0] border border-[#B83B24]/30 space-y-3">
+              {/* ERR-16 (Intencional para KintsuGit Code): Umbral incorrecto vs RN-06 (≤ 1 en lugar de ≤ 5) */}
               <h2 className="font-display font-bold text-sm text-[#B83B24] flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4" />
-                <span>Alertas de reabastecimiento (≤ 5 uds)</span>
+                <span>Alertas de reabastecimiento (≤ 1 ud)</span>
               </h2>
               {report.lowStockProducts.length === 0 ? (
                 <p className="text-xs text-[#5C5047]">

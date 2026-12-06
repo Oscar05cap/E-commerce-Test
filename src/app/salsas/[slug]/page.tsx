@@ -52,29 +52,8 @@ export default async function ProductDetailPage({
     .all(product.id) as unknown as ReviewItem[];
   const reviews: ReviewItem[] = rawReviews.map((r) => ({ ...r }));
 
-  const related = db
-    .prepare(
-      `SELECT id, slug, name, price, image_url, spice_level, volume_ml, category, stock
-       FROM products WHERE active = 1 AND id != ?
-       ORDER BY CASE WHEN category = ? THEN 0 ELSE 1 END, id ASC
-       LIMIT 3`
-    )
-    .all(product.id, product.category) as unknown as {
-      id: number;
-      slug: string;
-      name: string;
-      price: number;
-      image_url: string;
-      spice_level: number;
-      volume_ml: number;
-      category: string;
-      stock: number;
-    }[];
-
-  const nutrition = JSON.parse(product.nutrition_json) as Record<
-    string,
-    string
-  >;
+  // ERR-12 (Intencional para KintsuGit Code): Incumplimiento de RF-03.
+  // Se omitió la tabla nutricional básica y la sección de productos relacionados en el detalle.
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-14">
@@ -146,72 +125,10 @@ export default async function ProductDetailPage({
               </p>
             </div>
           </div>
-
-          <div className="p-5 rounded-xl bg-white border border-[#E4DBCE]">
-            <h2 className="font-display font-bold text-sm text-[#1E1916] mb-3">
-              Información nutrimental ({nutrition.porcion})
-            </h2>
-            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div>
-                <dt className="text-[#5C5047]">Calorías</dt>
-                <dd className="font-semibold text-[#1E1916] tabular-nums">
-                  {nutrition.calorias}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[#5C5047]">Grasas</dt>
-                <dd className="font-semibold text-[#1E1916] tabular-nums">
-                  {nutrition.grasas}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[#5C5047]">Sodio</dt>
-                <dd className="font-semibold text-[#1E1916] tabular-nums">
-                  {nutrition.sodio}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[#5C5047]">Carbohidratos</dt>
-                <dd className="font-semibold text-[#1E1916] tabular-nums">
-                  {nutrition.carbohidratos}
-                </dd>
-              </div>
-            </dl>
-          </div>
         </div>
       </div>
 
       <ProductReviews productId={product.id} initialReviews={reviews} />
-
-      <section className="space-y-5 pt-6 border-t border-[#E4DBCE]">
-        <h2 className="font-display text-2xl font-bold text-[#1E1916]">
-          También te puede interesar
-        </h2>
-        <div className="grid gap-6 sm:grid-cols-3">
-          {related.map((rel) => (
-            <Link
-              key={rel.id}
-              href={`/salsas/${rel.slug}`}
-              className="p-4 rounded-2xl bg-white border border-[#E4DBCE] hover:border-[#1E1916] transition-colors flex items-center gap-4"
-            >
-              <img
-                src={rel.image_url}
-                alt={rel.name}
-                className="w-20 h-20 rounded-xl object-cover bg-[#F4ECE1] shrink-0"
-              />
-              <div className="min-w-0 space-y-1">
-                <p className="font-display font-bold text-sm text-[#1E1916] truncate">
-                  {rel.name}
-                </p>
-                <SpiceMeter level={rel.spice_level} showLabel={false} />
-                <p className="text-xs font-semibold text-[#B83B24] tabular-nums">
-                  ${rel.price.toFixed(0)} MXN · {rel.volume_ml} ml
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

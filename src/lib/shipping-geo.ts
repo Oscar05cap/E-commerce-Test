@@ -33,6 +33,8 @@ export function haversineDistanceKm(
   return Math.round(R * c * 10) / 10;
 }
 
+// ERR-20 (Intencional para KintsuGit Code): Desviación del SRS / Scope Creep respecto a RN-02.
+// RN-02 especifica tarifa fija de $99 MXN para pedidos menores a $600 MXN, pero aquí se cobra $79/$99/$139 por distancia.
 export function calculateGeoShipping(
   subtotal: number,
   coords: { lat: number; lng: number } | null

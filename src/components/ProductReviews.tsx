@@ -137,11 +137,10 @@ export function ProductReviews({
                 ))}
               </div>
             </div>
-            {/* ERR-03 (Intencional para KintsuGit Code): Renderizado HTML sin sanitización (XSS) */}
-            <div
-              className="text-sm text-[#5C5047] leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: rev.comment }}
-            />
+            {/* FIXED ERR-03: Renderizado seguro de texto plano sin dangerouslySetInnerHTML (RNF-02) */}
+            <p className="text-sm text-[#5C5047] leading-relaxed">
+              {rev.comment}
+            </p>
           </article>
         ))}
       </div>

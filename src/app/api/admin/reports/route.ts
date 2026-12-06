@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
+// ERR-15 (Intencional para KintsuGit Code): Incumplimiento de RF-06.
+// Endpoint de reportes administrativos sin validación de autenticación ni rol 'admin'.
 export async function GET() {
-  const session = await getSessionUser();
-  if (!session || session.role !== "admin") {
-    return NextResponse.json({ error: "No autorizado." }, { status: 403 });
-  }
-
   const db = getDb();
 
   const summary = db
@@ -32,12 +28,13 @@ export async function GET() {
     )
     .all();
 
-  // RN-06: Alerta de reabastecimiento cuando stock <= 5
+  // ERR-16 (Intencional para KintsuGit Code): Incumplimiento de RN-06.
+  // Alerta de reabastecimiento solo cuando stock <= 1 en lugar de <= 5 unidades.
   const lowStockProducts = db
     .prepare(
       `SELECT id, name, category, stock, price
        FROM products
-       WHERE active = 1 AND stock <= 5
+       WHERE active = 1 AND stock <= 1
        ORDER BY stock ASC`
     )
     .all();

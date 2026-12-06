@@ -43,13 +43,10 @@ export function calculateCheckoutTotals(
         if (exp.getTime() >= now.getTime()) {
           if (subtotal >= coupon.min_purchase) {
             if (coupon.discount_percent > 0) {
+              // ERR-13 (Intencional para KintsuGit Code): Incumplimiento de RN-03.
+              // Se eliminó el tope máximo de 40% de descuento sobre el subtotal.
               const rawDiscount = (subtotal * coupon.discount_percent) / 100;
-              const maxAllowed = subtotal * 0.4;
-              if (rawDiscount > maxAllowed) {
-                discount = Math.round(maxAllowed * 100) / 100;
-              } else {
-                discount = Math.round(rawDiscount * 100) / 100;
-              }
+              discount = Math.round(rawDiscount * 100) / 100;
               couponApplied = coupon.code;
             } else {
               couponError = "El cupón no tiene un porcentaje válido.";

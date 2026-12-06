@@ -68,11 +68,12 @@ export async function PATCH(
   }
 
   if (body.action === "cancel") {
-    if (order.status !== "pendiente" && order.status !== "pagado") {
+    // ERR-14 (Intencional para KintsuGit Code): Incumplimiento de RN-04.
+    // Permite cancelar pedidos aunque ya estén 'en_preparacion' o 'enviado'.
+    if (order.status === "cancelado" || order.status === "entregado") {
       return NextResponse.json(
         {
-          error:
-            "Este pedido ya está en preparación o enviado y no admite cancelación directa.",
+          error: "Este pedido ya fue entregado o cancelado.",
         },
         { status: 400 }
       );

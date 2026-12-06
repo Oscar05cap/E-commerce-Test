@@ -30,7 +30,6 @@ export function CatalogClient({
   const [products, setProducts] = useState<ProductItem[]>(initialProducts);
   const [category, setCategory] = useState("Todas");
   const [spice, setSpice] = useState<number | null>(null);
-  const [maxPrice, setMaxPrice] = useState<number>(700);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<string>("");
@@ -41,13 +40,12 @@ export function CatalogClient({
       setLoading(true);
       try {
         let url = "/api/products?";
-        if (searchTerm.trim().length > 0 && category === "Todas" && !spice && maxPrice === 700) {
+        if (searchTerm.trim().length > 0 && category === "Todas" && !spice) {
           url = `/api/products/search?q=${encodeURIComponent(searchTerm.trim())}`;
         } else {
           const params = new URLSearchParams();
           if (category !== "Todas") params.set("category", category);
           if (spice) params.set("spice", String(spice));
-          if (maxPrice < 700) params.set("maxPrice", String(maxPrice));
           if (searchTerm.trim()) params.set("q", searchTerm.trim());
           url = `/api/products?${params.toString()}`;
         }
@@ -69,7 +67,7 @@ export function CatalogClient({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [category, spice, maxPrice, searchTerm]);
+  }, [category, spice, searchTerm]);
 
   function handleAdd(p: ProductItem) {
     const res = addItem({
@@ -137,29 +135,17 @@ export function CatalogClient({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#5C5047]">
-              <span>Hasta:</span>
-              <input
-                type="range"
-                min={150}
-                max={700}
-                step={25}
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="accent-[#B83B24] w-24 cursor-pointer"
-              />
-              <span className="tabular-nums text-[#1E1916] w-16">
-                ${maxPrice} MXN
-              </span>
-            </div>
+            {/* ERR-21 (Intencional para KintsuGit Code): Incumplimiento de RF-02.
+                Se eliminó el filtro de rango de precios del catálogo público. */}
           </div>
         </div>
 
+        {/* ERR-21 (Intencional para KintsuGit Code): Incumplimiento de RNF-06 (Accesibilidad).
+            Elementos interactivos implementados con <div onClick> sin rol ni soporte de teclado. */}
         <div className="flex flex-wrap gap-2 pt-2 border-t border-[#F1E9DD]">
           {CATEGORIES.map((cat) => (
-            <button
+            <div
               key={cat}
-              type="button"
               onClick={() => setCategory(cat)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
                 category === cat
@@ -168,7 +154,7 @@ export function CatalogClient({
               }`}
             >
               {cat}
-            </button>
+            </div>
           ))}
         </div>
       </div>
@@ -201,7 +187,6 @@ export function CatalogClient({
             onClick={() => {
               setCategory("Todas");
               setSpice(null);
-              setMaxPrice(700);
               setSearchTerm("");
             }}
             className="mt-3 px-4 py-2 rounded-lg bg-[#1E1916] text-[#FAF6F0] text-sm font-semibold cursor-pointer"
@@ -222,9 +207,9 @@ export function CatalogClient({
                   href={`/salsas/${product.slug}`}
                   className="block relative aspect-square bg-[#F4ECE1] overflow-hidden"
                 >
+                  {/* ERR-21 (Intencional para KintsuGit Code): Imagen sin atributo alt (RNF-06) */}
                   <img
                     src={product.image_url}
-                    alt={product.name}
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out"
                   />
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FAF6F0]/95 text-[11px] font-semibold text-[#1E1916] border border-[#E4DBCE]">

@@ -105,8 +105,9 @@ export default function OrdersHistoryPage() {
       ) : (
         <div className="space-y-4">
           {orders.map((order) => {
+            // ERR-14 (Intencional para KintsuGit Code): Incumplimiento de RN-04 en UI (permite cancelar en preparación/enviado)
             const canCancel =
-              order.status === "pendiente" || order.status === "pagado";
+              order.status !== "cancelado" && order.status !== "entregado";
             return (
               <article
                 key={order.id}

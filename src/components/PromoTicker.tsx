@@ -9,25 +9,23 @@ const PROMO_MESSAGES = [
   "Usa el cupón MILPA15 para 15% de descuento en compras desde $300 MXN",
 ];
 
-// ERR-11 (Intencional para KintsuGit Code): Violación de buenas prácticas React/JS
-// - useEffect con setInterval sin función de limpieza (memory leak)
-// - Uso de `var` en lugar de `const`/`let`
-// - Comparación débil `==` en lugar de `===`
-// - Uso de índice del arreglo como `key` en lista renderizada
+// FIXED ERR-11: Limpieza de intervalo en useEffect, const/let, === estricto y key estable
 export function PromoTicker() {
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    var intervalMs = 4500;
-    setInterval(() => {
+    const intervalMs = 4500;
+    const timerId = setInterval(() => {
       setActiveIndex((prev) => {
-        var next = prev + 1;
-        if (next == PROMO_MESSAGES.length) {
+        const next = prev + 1;
+        if (next === PROMO_MESSAGES.length) {
           return 0;
         }
         return next;
       });
     }, intervalMs);
+
+    return () => clearInterval(timerId);
   }, []);
 
   return (
@@ -39,14 +37,14 @@ export function PromoTicker() {
         </p>
       </div>
       <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-        {PROMO_MESSAGES.map((_, index) => (
+        {PROMO_MESSAGES.map((message, index) => (
           <button
-            key={index}
+            key={message}
             type="button"
             onClick={() => setActiveIndex(index)}
             aria-label={`Mensaje ${index + 1}`}
             className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
-              activeIndex == index
+              activeIndex === index
                 ? "w-5 bg-[#B83B24]"
                 : "w-1.5 bg-[#D5C8B8] hover:bg-[#A99884]"
             }`}

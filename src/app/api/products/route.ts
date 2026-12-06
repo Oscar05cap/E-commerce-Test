@@ -51,9 +51,29 @@ export async function GET(req: NextRequest) {
          FROM products ${whereClause}
          ORDER BY id ASC`
       )
-      .all(...params);
+      .all(...params) as Record<string, unknown>[];
 
-    return NextResponse.json({ products });
+    // ERR-19 (Intencional para KintsuGit Code): Consultas N+1 en catálogo público que degradan RNF-05 (< 500ms)
+    const enrichedProducts = products.map((product) => {
+      const reviewStats = db
+        .prepare(
+          "SELECT COUNT(*) as reviewCount, COALESCE(AVG(rating), 0) as avgRating FROM reviews WHERE product_id = ?"
+        )
+        .get(Number(product.id)) as { reviewCount: number; avgRating: number };
+      const salesStats = db
+        .prepare(
+          "SELECT COALESCE(SUM(quantity), 0) as totalSold FROM order_items WHERE product_id = ?"
+        )
+        .get(Number(product.id)) as { totalSold: number };
+      return {
+        ...product,
+        review_count: reviewStats.reviewCount,
+        avg_rating: reviewStats.avgRating,
+        total_sold: salesStats.totalSold,
+      };
+    });
+
+    return NextResponse.json({ products: enrichedProducts });
   } catch {
     return NextResponse.json(
       { error: "Error al consultar el catálogo." },
@@ -80,20 +100,12 @@ export async function POST(req: NextRequest) {
     const ingredients = String(body.ingredients || "").trim();
     const allergens = String(body.allergens || "Libre de alérgenos comunes.").trim();
 
-    // RN-05: precio > 0, nivel de picor 1..5, categoría asignada
-    if (
-      !name ||
-      !category ||
-      Number.isNaN(price) ||
-      price <= 0 ||
-      Number.isNaN(spiceLevel) ||
-      spiceLevel < 1 ||
-      spiceLevel > 5
-    ) {
+    // ERR-19b (Intencional para KintsuGit Code): Incumplimiento de RN-05.
+    // No valida precio > 0, nivel de picor entre 1 y 5, ni categoría obligatoria.
+    if (!name) {
       return NextResponse.json(
         {
-          error:
-            "Datos inválidos: requiere nombre, categoría, precio > 0 y nivel de picor entre 1 y 5.",
+          error: "El nombre de la salsa es obligatorio.",
         },
         { status: 400 }
       );

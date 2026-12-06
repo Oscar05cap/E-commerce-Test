@@ -1,11 +1,17 @@
 import { getDb } from "./db";
 
-// ERR-06 (Intencional para KintsuGit Code): Lectura y actualización de inventario sin transacción atómica ni bloqueo (race condition)
+// FIXED ERR-06: Descuento atómico condicional en una sola sentencia UPDATE (RN-01)
 export function checkAndDeductStock(
   productId: number,
   quantity: number
 ): { ok: boolean; remaining: number; error?: string } {
   const db = getDb();
+
+  const updateRes = db
+    .prepare(
+      "UPDATE products SET stock = stock - ? WHERE id = ? AND active = 1 AND stock >= ?"
+    )
+    .run(quantity, productId, quantity);
 
   const product = db
     .prepare("SELECT id, name, stock FROM products WHERE id = ? AND active = 1")
@@ -15,7 +21,7 @@ export function checkAndDeductStock(
     return { ok: false, remaining: 0, error: "Salsa no encontrada." };
   }
 
-  if (product.stock < quantity) {
+  if (updateRes.changes === 0) {
     return {
       ok: false,
       remaining: product.stock,
@@ -23,13 +29,5 @@ export function checkAndDeductStock(
     };
   }
 
-  const nextStock = product.stock - quantity;
-
-  // Actualización separada sin transacción atómica ni condición WHERE stock >= ?
-  db.prepare("UPDATE products SET stock = ? WHERE id = ?").run(
-    nextStock,
-    productId
-  );
-
-  return { ok: true, remaining: nextStock };
+  return { ok: true, remaining: product.stock };
 }
